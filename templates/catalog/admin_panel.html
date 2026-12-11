@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель администратора — Design.pro{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Панель администратора</h1>
+<p class="sub-text">Управление заявками клиентов и категориями</p>
+
+<section class="panel">
+    <div class="head-bar">
+        <h2 class="section-heading" style="margin: 0;">Заявки клиентов</h2>
+        <div class="filter-tabs" style="margin-bottom: 0;">
+            <a href="{% url 'admin_panel' %}?status=all"
+               class="filter-tab {% if status_filter == 'all' or not status_filter %}active{% endif %}">Все</a>
+            <a href="{% url 'admin_panel' %}?status=new"
+               class="filter-tab {% if status_filter == 'new' %}active{% endif %}">Новые</a>
+            <a href="{% url 'admin_panel' %}?status=in_progress"
+               class="filter-tab {% if status_filter == 'in_progress' %}active{% endif %}">В работе</a>
+            <a href="{% url 'admin_panel' %}?status=completed"
+               class="filter-tab {% if status_filter == 'completed' %}active{% endif %}">Выполненные</a>
+        </div>
+    </div>
+
+    {% if applications %}
+        <div style="overflow-x: auto;">
+            <table class="simple-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Дата</th>
+                        <th>Клиент</th>
+                        <th>Заявка</th>
+                        <th>Категория</th>
+                        <th>План</th>
+                        <th>Статус</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td><strong>#{{ app.pk }}</strong></td>
+                            <td style="white-space: nowrap; font-size: 12.5px;">{{ app.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <strong>{{ app.user.username }}</strong>
+                                <div style="font-size: 12px; color: #616e7c;">{{ app.user.fio }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ app.title }}</strong>
+                                <div style="font-size: 12.5px; color: #3e4c59;">{{ app.description }}</div>
+                                {% if app.comment %}
+                                    <div class="comment-note">{{ app.comment }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ app.category.name }}</td>
+                            <td>
+                                {% if app.photo %}
+                                    <a href="{{ app.photo.url }}" target="_blank">
+                                        <img src="{{ app.photo.url }}" alt="План" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px;">
+                                    </a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.status == 'new' %}
+                                    <span class="badge-st st-new">Новая</span>
+                                {% elif app.status == 'in_progress' %}
+                                    <span class="badge-st st-progress">В работе</span>
+                                {% elif app.status == 'completed' %}
+                                    <span class="badge-st st-completed">Выполнено</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if app.status == 'new' %}
+                                    <a href="{% url 'admin_change_status' app.pk %}" class="btn btn-primary btn-sm">Сменить статус</a>
+                                {% else %}
+                                    <span style="font-size: 12px; color: #616e7c;">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="margin: 0; color: #616e7c;">Заявок в выбранном фильтре нет.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="section-heading">Категории услуг ({{ categories|length }})</h2>
+    <form action="{% url 'category_add' %}" method="post" class="cat-form">
+        {% csrf_token %}
+        {{ category_form.name }}
+        <button type="submit" class="btn btn-primary">Добавить категорию</button>
+    </form>
+
+    {% if categories %}
+        <div class="cat-tags">
+            {% for cat in categories %}
+                <span class="cat-tag">
+                    {{ cat.name }} ({{ cat.applications.count }})
+                    <a href="{% url 'category_delete' cat.pk %}" style="color: #b91c1c; margin-left: 6px; text-decoration: none;">Удалить</a>
+                </span>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="margin: 0; color: #616e7c;">Категории ещё не добавлены.</p>
+    {% endif %}
+</section>
+{% endblock %}

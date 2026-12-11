@@ -1,0 +1,56 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Design.pro{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="site-shell">
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="{% url 'index' %}" class="brand" aria-label="Design.pro — главная">
+                <span class="brand-mark">D<span>.</span></span>
+                <span class="brand-copy"><strong>Design.pro</strong><small>студия интерьера</small></span>
+            </a>
+            <nav class="site-nav" aria-label="Основная навигация">
+                <a href="{% url 'index' %}">Главная</a>
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'admin_panel' %}">Панель управления</a>
+                    {% else %}
+                        <a href="{% url 'cabinet' %}">Мои заявки</a>
+                        <a href="{% url 'application_create' %}">Новая заявка</a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="user-chip">{{ user.username }}{% if user.fio %}<small>{{ user.fio }}</small>{% endif %}</span>
+                    <a href="{% url 'logout' %}" class="btn btn-quiet btn-sm">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-quiet btn-sm">Вход</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    <main class="content-area" id="main">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <div class="msg msg-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+                        <span>{{ message }}</span>
+                        <button type="button" class="msg-close" aria-label="Закрыть уведомление" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer"><span>Design.pro © 2026</span><span>Интерьеры, созданные для жизни</span></footer>
+</div>
+</body>
+</html>

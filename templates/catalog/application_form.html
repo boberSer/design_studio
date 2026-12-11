@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Новая заявка — Design.pro{% endblock %}
+
+{% block content %}
+<section class="panel panel-narrow panel-accent-left" style="max-width: 600px;">
+    <div class="head-bar">
+        <h1 class="page-title" style="margin: 0;">Новая заявка</h1>
+        <a href="{% url 'cabinet' %}" class="btn btn-sm">К заявкам</a>
+    </div>
+    <p class="sub-text">Заполните данные и прикрепите план помещения (до 2 МБ)</p>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }} *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <div class="error-text">{{ form.title.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }} *</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="error-text">{{ form.description.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">{{ form.category.label }} *</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+                <div class="error-text">{{ form.category.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.photo.id_for_label }}">{{ form.photo.label }} *</label>
+            {{ form.photo }}
+            <small class="help-text">Допустимые форматы: jpg, jpeg, png, bmp (до 2 МБ)</small>
+            {% if form.photo.errors %}
+                <div class="error-text">{{ form.photo.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Отправить заявку</button>
+            <a href="{% url 'cabinet' %}" class="btn">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

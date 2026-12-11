@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная — Design.pro{% endblock %}
+
+{% block content %}
+<section class="intro-grid">
+    <div class="panel panel-accent-left" style="margin-bottom: 0;">
+        <h1 class="page-title">Оформление интерьеров жилых помещений</h1>
+        <p class="sub-text">
+            Отправьте план комнаты или квартиры и пожелания по стилю — специалисты студии подготовят готовый дизайн-проект.
+        </p>
+        <div class="btn-row" style="margin-top: 0;">
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary">Подать заявку</a>
+                <a href="{% url 'login' %}" class="btn">Войти</a>
+            {% elif not user.is_staff and not user.is_superuser %}
+                <a href="{% url 'application_create' %}" class="btn btn-primary">+ Новая заявка</a>
+                <a href="{% url 'cabinet' %}" class="btn">Мои заявки</a>
+            {% else %}
+                <a href="{% url 'admin_panel' %}" class="btn btn-primary">Открыть панель</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="counter-panel">
+        <div style="font-size: 13px; color: #314f41;">Заявок принято в работу</div>
+        <div class="counter-num">{{ in_progress_count }}</div>
+    </div>
+</section>
+
+<section>
+    <h2 class="section-heading">Последние выполненные работы</h2>
+
+    {% if completed_apps %}
+        <div class="cards-two">
+            {% for app in completed_apps %}
+                <article class="work-tile">
+                    {% if app.design_image %}
+                        <a href="{{ app.design_image.url }}" target="_blank">
+                            <img src="{{ app.design_image.url }}" alt="{{ app.title }}">
+                        </a>
+                    {% elif app.photo %}
+                        <a href="{{ app.photo.url }}" target="_blank">
+                            <img src="{{ app.photo.url }}" alt="{{ app.title }}">
+                        </a>
+                    {% endif %}
+
+                    <div class="work-tile-body">
+                        <div style="font-size: 12px; color: #616e7c; margin-bottom: 4px;">
+                            {{ app.category.name }} • {{ app.created_at|date:"d.m.Y H:i" }}
+                        </div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">{{ app.title }}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="badge-st st-completed">Выполнено</span>
+                            {% if app.photo and app.design_image %}
+                                <a href="{{ app.photo.url }}" target="_blank" style="font-size: 12.5px;">Исходный план</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="panel">Пока нет выполненных дизайн-проектов.</div>
+    {% endif %}
+</section>
+{% endblock %}
